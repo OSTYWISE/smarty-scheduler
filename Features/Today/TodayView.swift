@@ -1,8 +1,15 @@
 import SwiftUI
 
 struct TodayView: View {
-    @StateObject private var viewModel = TodayViewModel()
+    @EnvironmentObject private var cardsViewModel: CardsViewModel
     @State private var selectedCard: Card?
+    
+    private var todayCards: [Card] {
+        guard let settings = cardsViewModel.settings else { return [] }
+        return cardsViewModel.cards.filter {
+            CardSchedulingService.shared.calculateNeedToRepeatToday(card: $0, settings: settings)
+        }
+    }
     
     var body: some View {
         NavigationStack {
@@ -10,10 +17,10 @@ struct TodayView: View {
                 Color(.systemGroupedBackground)
                     .ignoresSafeArea()
                 
-                if viewModel.isLoading {
+                if cardsViewModel.isLoading {
                     ProgressView("Loading today’s cards...")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if viewModel.todayCards.isEmpty {
+                } else if todayCards.isEmpty {
                     VStack(spacing: 16) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 60))
@@ -28,17 +35,17 @@ struct TodayView: View {
                 } else {
                     List {
                         Section(header: Text("Cards to Repeat Today")) {
-                            ForEach(viewModel.todayCards) { card in
+                            ForEach(todayCards) { card in
                                 Button {
                                     selectedCard = card
                                 } label: {
                                     CardRowView(
                                         card: card,
                                         onRepeat: {
-                                            Task { await viewModel.markCardAsRepeated(card) }
+                                            Task { await cardsViewModel.markCardAsRepeated(card) }
                                         },
                                         onReset: {
-                                            Task { await viewModel.resetCard(card) }
+                                            Task { await cardsViewModel.resetCard(card) }
                                         }
                                     )
                                 }
@@ -51,17 +58,17 @@ struct TodayView: View {
             }
             .navigationTitle("Today")
             .task {
-                await viewModel.loadData()
+                await cardsViewModel.loadData()
             }
             .sheet(item: $selectedCard) { card in
                 NavigationStack {
                     CardDetailView(
                         card: card,
                         onUpdated: {
-                            Task { await viewModel.loadData() }
+                            Task { await cardsViewModel.loadData() }
                         },
                         onDeleted: {
-                            Task { await viewModel.loadData() }
+                            Task { await cardsViewModel.loadData() }
                             selectedCard = nil
                         }
                     )

@@ -68,12 +68,14 @@ class AppState: ObservableObject {
 struct ContentView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.modelContext) private var modelContext
+    @StateObject private var cardsViewModel = CardsViewModel()
     
     var body: some View {
         Group {
             if appState.isOnboardingComplete {
                 MainTabView()
                     .environmentObject(appState)
+                    .environmentObject(cardsViewModel)
             } else {
                 OnboardingView(isOnboardingComplete: $appState.isOnboardingComplete)
             }

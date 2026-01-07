@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CardsListView: View {
-    @StateObject private var viewModel = CardsViewModel()
+    @EnvironmentObject private var viewModel: CardsViewModel
     @State private var showingAddCard = false
     @State private var selectedCard: Card?
     
