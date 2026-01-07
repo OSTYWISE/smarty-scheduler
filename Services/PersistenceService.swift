@@ -11,6 +11,7 @@ class PersistenceService {
     
     func setContext(_ context: ModelContext) {
         self.modelContext = context
+        NotificationCenter.default.post(name: .persistenceContextDidSet, object: nil)
     }
     
     var context: ModelContext? {

@@ -15,6 +15,7 @@ class TodayViewModel: ObservableObject {
     private let notificationService = NotificationService.shared
     
     init() {
+        // Reload when cards change elsewhere (e.g., All Cards tab)
         NotificationCenter.default.addObserver(
             forName: .cardsDidChange,
             object: nil,
@@ -22,6 +23,23 @@ class TodayViewModel: ObservableObject {
         ) { [weak self] _ in
             guard let self = self else { return }
             Task { await self.loadData() }
+        }
+        
+        // Reload once persistence context is available
+        NotificationCenter.default.addObserver(
+            forName: .persistenceContextDidSet,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self = self else { return }
+            Task { await self.loadData() }
+        }
+        
+        // If context is already set when this VM is created, load immediately
+        if persistenceService.context != nil {
+            Task { [weak self] in
+                await self?.loadData()
+            }
         }
     }
     

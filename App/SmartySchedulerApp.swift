@@ -127,6 +127,7 @@ enum MainTab: Hashable {
 extension Notification.Name {
     static let openTodayTab = Notification.Name("openTodayTab")
     static let cardsDidChange = Notification.Name("cardsDidChange")
+    static let persistenceContextDidSet = Notification.Name("persistenceContextDidSet")
 }
 
 
